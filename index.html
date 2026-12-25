@@ -2654,10 +2654,11 @@ const PHR=(()=>{const M={"UW3":{"。":2941,"の":1884,"を":2592,"に":1865,"、
 let sum=0;for(const k in M)for(const c in M[k])sum+=M[k][c];const g=(k,c)=>M[k]?.[c]||0,Z='\u200b',/* 「93%」と「は」の間のような、記号のあとで折らせない印 */W='\u2060',memo=new Map(),JA=/[ぁ-んァ-ヶ一-龠々]/,
 /* 行の頭に来ない字・行の終わりに来ない字 */NH=/[、。，．・：；！？!?…‥ー〜」』）】)\]%％々ぁぃぅぇぉっゃゅょァィゥェォッャュョ\s]/,NT=/[「『（【(\[\s＋−+¥]/;
 /* 見つけ方がまちがえやすい言葉。途中では折らない */const KP=/空振り|空知|超特急|一番乗り|夜市|飛んでくガン|盆おどり|となり|はたら[かきくけこい]|もど[らりるれろっ]|へそくり|もつ串|どこ|におい|つづ[きくけい]|なお[しすっ]|ほんもの|かげん|とことん|\d、\d|いなほ|おめでたい|さいご|しなび|とど[かきくけい]|ならぬ|まるごと|みごとな|づくり|ゆる[しす]|よみがえ|さんぽ|あそ[びぶべぼん]|やさし|にご[っりる]|だるま|雪はね|どおり|ちがい|のがし|だんご|がえ|とぶ|子どもたち|市長|議員/g;
-function cut(s){const c=[...s],n=c.length,no=new Set;for(const m of s.matchAll(KP))for(let i=1;i<m[0].length;i++)no.add(m.index+i);const x=i=>c[i]??'',V=[],B=[0];for(let i=1;i<n;i++){const p=x(i-1),q=x(i);let v=-sum;
+/* 長くて折れなくなる言葉に、足す切れ目 */const HP_='いくら|出し そろそろ|危ない 強くて|かわいい ライバルも|のんびり フェス|大成功 コンテスト|優勝 ドカユキング|登場 キャラ|登場 自動運転|トラクター 引っ越して|き 足りない|まち 何台|つない つないでも|かまい あたり|約 読みこみ|なおし なおして|ください くらい|まっすぐ 立てて|います ません|でした たしかめて|くだ ためして|くだ ないで|くだ 美唄|ブラック 焼き鳥の|もつ 1人だけ|説得 人|ならんだ 美唄市|経営ゲーム かも|しれ ように|なった スロット|チャンス 時間|へらす つるっと|こけた かって|います 出して|います かれて|いま 負けず|ぎらい 40年|だいじょうぶ ひとつも|とど それでも|だめ ちこく|しなかった だけ|説得'.split(' ').map(x=>x.split('|'));
+function cut(s){const c=[...s],n=c.length,no=new Set;for(const m of s.matchAll(KP))for(let i=1;i<m[0].length;i++)no.add(m.index+i);const x=i=>c[i]??'',V=[],B=[0],yes=new Set;for(const[a,b]of HP_){let k=-1;while((k=s.indexOf(a+b,k+1))>=0)yes.add([...s.slice(0,k)].length+[...a].length)}for(let i=1;i<n;i++){const p=x(i-1),q=x(i);let v=-sum;
   if(i>2)v+=2*(g('UW1',x(i-3))+g('TW1',x(i-3)+x(i-2)+p));if(i>1)v+=2*(g('UW2',x(i-2))+g('BW1',x(i-2)+p)+g('TW2',x(i-2)+p+q));v+=2*(g('UW3',p)+g('UW4',q)+g('BW2',p+q));
   if(i+1<n)v+=2*(g('UW5',x(i+1))+g('BW3',q+x(i+1))+g('TW3',p+q+x(i+1)));if(i+2<n)v+=2*(g('UW6',x(i+2))+g('TW4',q+x(i+1)+x(i+2)));
-  V[i]=no.has(i)||NH.test(q)||NT.test(p)||/[ァ-ヶー]{2}|[0-9.,A-Za-z]{2}/.test(p+q)?-1e9:v;if(V[i]>-1e9&&(v>0||ED.test(p)||OP.test(q)))B.push(i)}
+  V[i]=no.has(i)||NH.test(q)||NT.test(p)||/[ァ-ヶー]{2}|[0-9.,A-Za-z]{2}/.test(p+q)?-1e9:v;if(yes.has(i)||V[i]>-1e9&&(v>0||ED.test(p)||OP.test(q)))B.push(i)}
   B.push(n);/* 長いかたまり（9字から）は、「仕事に｜もどりたい」のような、助詞のあとでも折れるように */for(let k=0;k<B.length-1;k++){const t=c.slice(B[k],B[k+1]).join('');if(t.length<9||/\s/.test(t))continue;const m=/^.*?[一-龠々ァ-ヶー][にをがはで](?=[ぁ-ん一-龠]{3})(?!(?:は|も(?!ど)|の|する|して|した|なる|なっ|でき))/.exec(t);if(m&&m[0].length>2&&V[B[k]+m[0].length]>-1e9)B.splice(k+1,0,B[k]+m[0].length)}
   const S=new Set(B);let o=x(0);for(let i=1;i<n;i++)o+=(S.has(i)?Z:/[%％）)」』]/.test(x(i-1))&&JA.test(x(i))?W:'')+x(i);return o}
 /* 句読点のあと・かっこの前は、いつでも切れ目 */const ED=/[、。！？…]/,OP=/[「『（]/;
@@ -2784,7 +2785,7 @@ const RELAYS=window.BIBAI_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broke
 if(WEBMODE)document.body.classList.add('web');
 const WEB=(()=>{
 const TE=new TextEncoder,TD=new TextDecoder,AB='abcdefghjkmnpqrstuvwxyz23456789',now=()=>performance.now()/1000,rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>AB[x%31]).join('');
-const PV='d4199e',me='w'+rnd(11),IDR=/^w[a-z2-9]{11}$/;
+const PV='02c940',me='w'+rnd(11),IDR=/^w[a-z2-9]{11}$/;
 let base='',mine={},ver=0,L=[],up=false,upAt=0,last=0,sendT=0,due=0,dirty=0,snap=null;const peers=new Map(),gone=new Map(),cb=[],cc=[];
 /* MQTT 3.1.1 の、いる所だけ */
 const st=s=>{const b=TE.encode(s);return[b.length>>8,b.length&255,...b]},pk=(h,b)=>{const n=[];let l=b.length;do{const x=l%128;l=Math.floor(l/128);n.push(l?x|128:x)}while(l);return new Uint8Array([h,...n,...b])},pub=v=>pk(48,[...st(base+'/'+me),...TE.encode(JSON.stringify([PV,ver,v]))]);
