@@ -2662,7 +2662,7 @@ function cut(s){const c=[...s],n=c.length,no=new Set;for(const m of s.matchAll(K
   const S=new Set(B);let o=x(0);for(let i=1;i<n;i++)o+=(S.has(i)?Z:/[%％）)」』]/.test(x(i-1))&&JA.test(x(i))?W:'')+x(i);return o}
 /* 句読点のあと・かっこの前は、いつでも切れ目 */const ED=/[、。！？…]/,OP=/[「『（]/;
 /* こども用の文は、分かち書きの空きで折れるので、句読点のところだけ */
-const kid=s=>s.replace(/([、。！？…])(?=[^、。，．・！？!?…ー」』）)\s\u200b])/g,'$1'+Z);
+const kid=s=>s.replace(/([、。！？…])(?=[^、。，．・！？!?…ー」』）)\s\u200b])/g,'$1'+Z).replace(/([%％）)」』])(?=[ぁ-ん])/g,'$1'+W);
 return{off:s=>s.replace(/[\u200b\u2060]/g,''),on(s,k){if(s.length<4||!JA.test(s))return s;const m=(k?'k':'a')+s;let r=memo.get(m);if(r===undefined){r=k?kid(s):s.split('\n').map(cut).join('\n');if(memo.size>4000)memo.clear();memo.set(m,r)}return r}}})();
 const KID=(()=>{let on=!!LS.get('bibai-kid',0),RE=null;const M=new Map(),EX=new Set(),mem=new WeakMap(),memo=new Map(),cb=[],KJ=/[一-龠々]/;
 /* 人がつけた名前は、そのまま出す（言葉のおきかえから守る） */
@@ -2784,7 +2784,7 @@ const RELAYS=window.BIBAI_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broke
 if(WEBMODE)document.body.classList.add('web');
 const WEB=(()=>{
 const TE=new TextEncoder,TD=new TextDecoder,AB='abcdefghjkmnpqrstuvwxyz23456789',now=()=>performance.now()/1000,rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>AB[x%31]).join('');
-const PV='e6416c',me='w'+rnd(11),IDR=/^w[a-z2-9]{11}$/;
+const PV='d4199e',me='w'+rnd(11),IDR=/^w[a-z2-9]{11}$/;
 let base='',mine={},ver=0,L=[],up=false,upAt=0,last=0,sendT=0,due=0,dirty=0,snap=null;const peers=new Map(),gone=new Map(),cb=[],cc=[];
 /* MQTT 3.1.1 の、いる所だけ */
 const st=s=>{const b=TE.encode(s);return[b.length>>8,b.length&255,...b]},pk=(h,b)=>{const n=[];let l=b.length;do{const x=l%128;l=Math.floor(l/128);n.push(l?x|128:x)}while(l);return new Uint8Array([h,...n,...b])},pub=v=>pk(48,[...st(base+'/'+me),...TE.encode(JSON.stringify([PV,ver,v]))]);
